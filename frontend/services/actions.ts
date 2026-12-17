@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AppOverview, Flag } from '../types';
 import { GetGameId, GetKnownGameId } from './gameId';
+import { Debug, ReportError } from './log';
 
 const GAME_NAME_PARAMETER = '%GAME_NAME%';
 const GAME_ID_PARAMETER = '%GAME_ID%';
@@ -58,6 +59,7 @@ async function ResolveButtonPath(raw_path: string, game: AppOverview | undefined
 export async function OpenButtonPath(raw_path: string, game?: AppOverview, format_game_name: Flag = 'false') {
 	try {
 		const path = await ResolveButtonPath(raw_path, game, format_game_name);
+		Debug('click', `opening ${path} (from ${raw_path})`);
 
 		if (path.includes('https://') || path.includes('http://')) {
 			SteamClient.System.OpenInSystemBrowser(path);
@@ -65,6 +67,6 @@ export async function OpenButtonPath(raw_path: string, game?: AppOverview, forma
 			await backend.run_command(path);
 		}
 	} catch (error) {
-		console.error('[Custom-buttons] failed to open ' + raw_path, error);
+		ReportError('open', 'failed to open ' + raw_path, error);
 	}
 }

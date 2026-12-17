@@ -4,6 +4,8 @@ import { OpenButtonPath, useButtonLabel } from '../services/actions';
 import { getButtonsSettings, isButtonEnabled } from '../services/settings';
 import type { AppOverview, MenuButton } from '../types';
 import { SilentBoundary } from './SilentBoundary';
+import { MarkHookCalled } from '../services/diagnostics';
+import { Debug, DebugOnChange, ReportError } from '../services/log';
 
 // Steam's own menu components, handed over by the patches in backend/main.lua.
 // The MenuItem / MenuGroup exports of the Millennium API are found by guessing
@@ -15,8 +17,13 @@ let steam_submenu: SubmenuComponent | undefined;
 
 // Called by Steam every time it builds the "Manage" submenu of the game context menu.
 export function rememberSubmenu(component: unknown) {
+	MarkHookCalled('rememberSubmenu');
+	DebugOnChange('menu', 'submenu', () => `submenu component received from Steam: ${typeof component}`);
+
 	if (typeof component === 'function' || (typeof component === 'object' && component !== null)) {
 		steam_submenu = component as SubmenuComponent;
+	} else {
+		ReportError('submenu-component', `Steam passed something that is not a component for the submenu: ${typeof component}`);
 	}
 }
 
@@ -40,7 +47,7 @@ export function MenuButtonLabel({ button, overview }: { button: MenuButton; over
 function RenderButtons(MenuItem: MenuItemComponent, buttons: MenuButton[], overview: AppOverview, key_prefix: string) {
 	return buttons.map((button, index) => (
 		<MenuItem key={key_prefix + index} onSelected={() => OpenButtonPath(button.path_to_app, overview, button.format_game_name)}>
-			<SilentBoundary>
+			<SilentBoundary place="context menu buttons">
 				<MenuButtonLabel button={button} overview={overview} />
 			</SilentBoundary>
 		</MenuItem>
@@ -51,8 +58,20 @@ function RenderButtons(MenuItem: MenuItemComponent, buttons: MenuButton[], overv
 // for the right click on a game and for the gear button on the game page.
 // The buttons are added at the end, the drop down submenu after the configured item.
 export function contextMenu(apps: AppOverview[] | undefined, children: ReactNode[], MenuItem?: MenuItemComponent): ReactNode[] {
+	MarkHookCalled('contextMenu');
+
 	try {
-		if (!apps || apps.length !== 1 || !MenuItem) return children;
+		Debug('menu', () => `game context menu opened: games ${apps?.map((app) => `"${app.display_name}" (${app.appid})`).join(', ')}, items from Steam: ${children?.length}, menu item component: ${typeof MenuItem}`);
+
+		if (!apps || !MenuItem) {
+			ReportError('context-menu-arguments', `Steam did not pass ${apps ? 'the menu item component' : 'the games'} to the game context menu buttons`);
+			return children;
+		}
+
+		if (apps.length !== 1) {
+			Debug('menu', 'no buttons added: they are only shown for a single game');
+			return children;
+		}
 
 		const overview = apps[0];
 		const settings = getButtonsSettings();
@@ -60,7 +79,10 @@ export function contextMenu(apps: AppOverview[] | undefined, children: ReactNode
 		const drop_down = settings.right_click_on_game_context_menu_buttons_drop_down;
 		const drop_down_items = drop_down.items.filter(isButtonEnabled);
 
-		if (buttons.length === 0 && drop_down_items.length === 0) return children;
+		if (buttons.length === 0 && drop_down_items.length === 0) {
+			Debug('menu', 'no buttons added: all of them are disabled in the settings');
+			return children;
+		}
 
 		// Steam leaves 'false' in place of the items it does not show, so only real
 		// items are counted when looking for the position of the submenu.
@@ -79,14 +101,19 @@ export function contextMenu(apps: AppOverview[] | undefined, children: ReactNode
 				RenderButtons(MenuItem, drop_down_items, overview, 'custom-buttons-drop-down-')
 			);
 
+			if (!Submenu) Debug('menu', 'the submenu component is not known yet, its items go right into the menu');
+			Debug('menu', `drop down "${drop_down.name}" with ${drop_down_items.length} item(s) goes to position ${position} of ${result.length}`);
+
 			result.splice(position, 0, drop_down_node);
 		}
 
 		result.push(...RenderButtons(MenuItem, buttons, overview, 'custom-buttons-'));
 
+		Debug('menu', `added ${buttons.length} button(s) to the end, the menu has ${result.length} items now`);
+
 		return result;
 	} catch (error) {
-		console.error('[Custom-buttons] failed to add context menu buttons', error);
+		ReportError('add-context-menu-buttons', 'failed to add context menu buttons', error);
 		return children;
 	}
 }

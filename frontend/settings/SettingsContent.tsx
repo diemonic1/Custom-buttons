@@ -18,6 +18,7 @@ import { ButtonSection, type SectionConfig } from './ButtonSection';
 import { EditButtonModal, type ButtonField } from './EditButtonModal';
 import { InfoPopover } from './InfoPopover';
 import { SteamTooltip } from './SteamTooltip';
+import { ReportError } from '../services/log';
 
 // The theme's line height assumes a single line, which leaves a large gap when the labels wrap.
 const ACTION_BUTTON_STYLE = { width: '100%', lineHeight: '1.2' };
@@ -119,7 +120,7 @@ export function SettingsContent() {
 			showModal(modal, settings_window, { strTitle: title, ...window_options });
 		} catch (error) {
 			// Nothing is done without confirmation, so a broken dialog must not change anything.
-			console.error('[Custom-buttons] failed to show a dialog', error);
+			ReportError('show-a-dialog', 'failed to show a dialog', error);
 		}
 	};
 

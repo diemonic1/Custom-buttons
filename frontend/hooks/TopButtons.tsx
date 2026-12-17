@@ -1,9 +1,15 @@
+import { useEffect, useRef } from 'react';
 import { OpenButtonPath } from '../services/actions';
+import { MarkHookCalled } from '../services/diagnostics';
+import { Debug, DebugOnChange, DescribePath, ReportError } from '../services/log';
 import { isButtonEnabled, useButtonsSettings } from '../services/settings';
 import type { TopButton } from '../types';
 import { SilentBoundary } from './SilentBoundary';
 
 const FALLBACK_ICON = 'https://raw.githubusercontent.com/diemonic1/CatPilot/refs/heads/main/CatPilot.png';
+
+// How long the title bar may take to settle before the buttons have to be visible.
+const VISIBILITY_CHECK_DELAY_MS = 5000;
 
 // Fixed style of the buttons. It can be changed with QuickCSS through these classes.
 const TOP_BUTTONS_CSS = `
@@ -62,13 +68,39 @@ function TopButtonView({ button }: { button: TopButton }) {
 }
 
 function TopButtonsList() {
-	const buttons = useButtonsSettings().top_buttons.filter(isButtonEnabled);
+	const all_buttons = useButtonsSettings().top_buttons;
+	const buttons = all_buttons.filter(isButtonEnabled);
+	const style_ref = useRef<HTMLStyleElement>(null);
+	const has_buttons = buttons.length > 0;
 
-	if (buttons.length === 0) return null;
+	DebugOnChange('top', 'top', () => `rendering title bar buttons: ${buttons.length} enabled of ${all_buttons.length}: ${buttons.map((button) => button.name).join(', ')}`);
+
+	// Being rendered does not mean being visible, so the result is checked on screen.
+	useEffect(() => {
+		if (!has_buttons) return undefined;
+
+		const getFirstButton = () => style_ref.current?.nextElementSibling;
+		Debug('top', () => `title bar buttons are in the page: ${DescribePath(getFirstButton())}`);
+
+		const timer = setTimeout(() => {
+			const button = getFirstButton();
+			if (!button?.isConnected) return;
+
+			Debug('top', () => `title bar buttons after ${VISIBILITY_CHECK_DELAY_MS} ms: ${DescribePath(button)}`);
+			if (button.getClientRects().length === 0) ReportError('top-buttons-hidden', `the title bar buttons were added, but are not visible: ${DescribePath(button)}`);
+		}, VISIBILITY_CHECK_DELAY_MS);
+
+		return () => {
+			clearTimeout(timer);
+			Debug('top', 'title bar buttons were removed from the page');
+		};
+	}, [has_buttons]);
+
+	if (!has_buttons) return null;
 
 	return (
 		<>
-			<style>{TOP_BUTTONS_CSS}</style>
+			<style ref={style_ref}>{TOP_BUTTONS_CSS}</style>
 			{buttons.map((button, index) => (
 				<TopButtonView key={index} button={button} />
 			))}
@@ -78,8 +110,10 @@ function TopButtonsList() {
 
 // Rendered by Steam as the first child of the main window title bar controls.
 export function TopButtons() {
+	MarkHookCalled('TopButtons');
+
 	return (
-		<SilentBoundary>
+		<SilentBoundary place="title bar buttons">
 			<TopButtonsList />
 		</SilentBoundary>
 	);

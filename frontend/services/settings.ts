@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { AppPageButton, ButtonsSettings, DropDownMenu, Flag, MenuButton, StoreButton, TopButton } from '../types';
+import { ReportError } from './log';
 
 const STORAGE_KEY = 'Custom-buttons-settings';
 
@@ -155,7 +156,8 @@ function readStoredObject(): RawObject {
 		const stored = localStorage.getItem(STORAGE_KEY);
 		const parsed: unknown = stored ? JSON.parse(stored) : undefined;
 		return isObject(parsed) ? parsed : {};
-	} catch {
+	} catch (error) {
+		ReportError('read-settings', 'failed to read the settings, using the defaults', error);
 		return {};
 	}
 }
@@ -164,7 +166,8 @@ function readStoredSettingsJson(stored: RawObject): RawObject {
 	try {
 		const parsed: unknown = typeof stored.settings_json === 'string' ? JSON.parse(stored.settings_json) : undefined;
 		return isObject(parsed) ? parsed : {};
-	} catch {
+	} catch (error) {
+		ReportError('read-settings', 'failed to read the settings, using the defaults', error);
 		return {};
 	}
 }
@@ -180,7 +183,7 @@ function persistSettings(settings: ButtonsSettings) {
 
 		localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...stored, settings_json: JSON.stringify(settings_json) }));
 	} catch (error) {
-		console.error('[Custom-buttons] failed to save settings', error);
+		ReportError('save-settings', 'failed to save settings', error);
 	}
 }
 

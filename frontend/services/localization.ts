@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { ReportError } from './log';
 
 export type Language = keyof typeof LOCALIZATION;
 export type LocalizationKey = keyof (typeof LOCALIZATION)['English'];
@@ -30,7 +31,7 @@ export async function LoadSteamLanguage() {
 		current_language = STEAM_LANGUAGES[steam_language] ?? 'English';
 		listeners.forEach((listener) => listener());
 	} catch (error) {
-		console.error('[Custom-buttons] failed to get the Steam language', error);
+		ReportError('get-steam-language', 'failed to get the Steam language', error);
 	}
 }
 

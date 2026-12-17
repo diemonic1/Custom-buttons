@@ -1,6 +1,7 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, type ReactNode } from 'react';
+import { ReportError } from '../services/log';
 
-type Props = { children?: ReactNode };
+type Props = { place: string; children?: ReactNode };
 type State = { failed: boolean };
 
 // The plugin's buttons are rendered inside Steam's own UI, so an error in them
@@ -12,8 +13,8 @@ export class SilentBoundary extends Component<Props, State> {
 		return { failed: true };
 	}
 
-	componentDidCatch(error: Error, info: ErrorInfo) {
-		console.error('[Custom-buttons] failed to render buttons', error, info.componentStack);
+	componentDidCatch(error: Error) {
+		ReportError('render-' + this.props.place, `failed to render ${this.props.place}`, error);
 	}
 
 	render() {

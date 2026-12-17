@@ -18,7 +18,8 @@ function GetSteamTooltip() {
 		steam_tooltip =
 			findModuleExport((item) => {
 				if (typeof item !== 'function') return false;
-				const source = item.toString();
+				// Depending on the Steam build, strings are in quotes or in backticks.
+				const source = item.toString().replace(/`/g, '"');
 				return source.includes('className:"tool-tip-source"') && source.includes('toolTipContent:') && !source.includes('cloneElement');
 			}) ?? null;
 	}

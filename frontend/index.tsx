@@ -4,7 +4,9 @@ import { contextMenu, rememberSubmenu } from './hooks/contextMenu';
 import { propertiesPages } from './hooks/propertiesPages';
 import { storeItems } from './hooks/storeItems';
 import { TopButtons } from './hooks/TopButtons';
+import { StartDiagnostics } from './services/diagnostics';
 import { LoadSteamLanguage } from './services/localization';
+import { InitLogs } from './services/log';
 import { SettingsContent } from './settings/SettingsContent';
 
 // Everything Steam calls from the patched UI code, see the patches in backend/main.lua.
@@ -19,6 +21,8 @@ export const hooks = {
 };
 
 export default definePlugin(() => {
+	InitLogs();
+	StartDiagnostics();
 	LoadSteamLanguage();
 
 	const SettingsIcon = IconsModule?.Settings;

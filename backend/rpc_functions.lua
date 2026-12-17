@@ -27,12 +27,12 @@ function get_url_data(url)
     local response, err = http.request(url, REQUEST_OPTIONS)
 
     if not response then
-        logger:error("request failed for " .. url .. ": " .. tostring(err))
+        logger:info("ERROR: request failed for " .. url .. ": " .. tostring(err))
         return nil
     end
 
     if response.status < 200 or response.status >= 300 then
-        logger:error("request for " .. url .. " returned status " .. tostring(response.status))
+        logger:info("ERROR: request for " .. url .. " returned status " .. tostring(response.status))
         return nil
     end
 
@@ -54,9 +54,29 @@ function run_command(path)
     local _, status = utils.exec('start "" "' .. safe_path .. '"')
 
     if status ~= 0 then
-        logger:error("failed to open " .. safe_path .. ", exit status " .. tostring(status))
+        logger:info("ERROR: failed to open " .. safe_path .. ", exit status " .. tostring(status))
         return false
     end
 
     return true
+end
+
+---@ffi
+--- Writes a line of the frontend to the plugin's log.
+---@param text string
+---@return boolean
+function print_log(text)
+    logger:info(tostring(text))
+    return true
+end
+
+---@ffi
+--- DEBUG_LOGS is set in main.lua.
+---@return boolean
+function is_debug_enabled()
+    return DEBUG_LOGS == true
+end
+
+function log_debug(text)
+    logger:info("[debug] [backend] " .. text)
 end

@@ -1,4 +1,5 @@
 import type { AppOverview } from '../types';
+import { ReportError } from './log';
 
 const GAME_ID_CACHE_STORAGE_KEY = 'Custom-buttons-game-id-cache-v2';
 const STEAM_SEARCH_APPS_URL = 'https://steamcommunity.com/actions/SearchApps/';
@@ -161,7 +162,7 @@ function SaveGameIdCache() {
 	try {
 		localStorage.setItem(GAME_ID_CACHE_STORAGE_KEY, JSON.stringify(game_id_cache));
 	} catch (error) {
-		console.error('[Custom-buttons] failed to save game id cache', error);
+		ReportError('save-game-id-cache', 'failed to save game id cache', error);
 	}
 }
 
@@ -173,7 +174,7 @@ export function ClearGameIdCache() {
 	try {
 		localStorage.removeItem(GAME_ID_CACHE_STORAGE_KEY);
 	} catch (error) {
-		console.error('[Custom-buttons] failed to clear game id cache', error);
+		ReportError('clear-game-id-cache', 'failed to clear game id cache', error);
 	}
 }
 
@@ -211,7 +212,7 @@ async function RequestGameId(game_name: string, cache_key: string): Promise<stri
 
 		return String(game_id);
 	} catch (error) {
-		console.error('[Custom-buttons] failed to request game id for ' + game_name, error);
+		ReportError('request-game-id', 'failed to request game id for ' + game_name, error);
 		return '';
 	}
 }

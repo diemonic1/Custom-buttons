@@ -1,5 +1,6 @@
 import type { ButtonsSettings } from '../types';
 import { normalizeSettings } from './settings';
+import { ReportError } from './log';
 
 function GetSettingsBackupFileName() {
 	const now = new Date();
@@ -31,7 +32,7 @@ export function ExportSettingsToFile(settings: ButtonsSettings, settings_documen
 
 		setTimeout(() => settings_window.URL.revokeObjectURL(url), 10000);
 	} catch (error) {
-		console.error('[Custom-buttons] failed to export settings', error);
+		ReportError('export-settings', 'failed to export settings', error);
 	}
 }
 
@@ -48,7 +49,7 @@ export function ImportSettingsFromFile(settings_document: Document): Promise<But
 				const file = input.files?.[0];
 				resolve(file ? normalizeSettings(JSON.parse(await file.text())) : undefined);
 			} catch (error) {
-				console.error('[Custom-buttons] failed to import settings', error);
+				ReportError('import-settings', 'failed to import settings', error);
 				resolve(undefined);
 			} finally {
 				input.remove();
