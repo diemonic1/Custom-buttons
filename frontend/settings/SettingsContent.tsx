@@ -28,19 +28,20 @@ const ACTION_BUTTON_STYLE = { width: '100%', lineHeight: '1.2' };
 // Save / Cancel buttons.
 const EDITOR_WINDOW_WIDTH = 760;
 const EDITOR_WINDOW_BASE_HEIGHT = 300;
-const EDITOR_WINDOW_FIELD_HEIGHT = 135;
+const EDITOR_WINDOW_FIELD_HEIGHT = { text: 135, toggle: 100 };
 
 //#region Section configs
 
 const NAME_FIELD: ButtonField = { kind: 'text', key: 'name', labelKey: 'Name', descriptionKey: 'ButtonNameTip' };
 const PATH_FIELD: ButtonField = { kind: 'text', key: 'path_to_app', labelKey: 'URL or App Path', descriptionKey: 'ButtonPathToAppTip' };
+const OPEN_IN_STEAM_FIELD: ButtonField = { kind: 'toggle', key: 'open_in_steam', labelKey: 'OpenInSteam', descriptionKey: 'ButtonOpenInSteamTip' };
 const ICON_FIELD: ButtonField = { kind: 'text', key: 'icon', labelKey: 'Icon', descriptionKey: 'ButtonIconTip' };
 const SHOW_NAME_FIELD: ButtonField = { kind: 'toggle', key: 'show_name', labelKey: 'Show name', descriptionKey: 'ButtonShowNameTip' };
 const SHOW_ICON_FIELD: ButtonField = { kind: 'toggle', key: 'show_icon', labelKey: 'Show icon', descriptionKey: 'ButtonShowIconTip' };
 const FORMAT_GAME_NAME_FIELD: ButtonField = { kind: 'toggle', key: 'format_game_name', labelKey: 'FormatGameName', descriptionKey: 'ButtonFormatGameNameTip' };
 const ARROW_FIELD: ButtonField = { kind: 'toggle', key: 'add_arrow_icon', labelKey: 'AddArrowIcon', descriptionKey: 'ButtonAddArrowIconTip' };
 
-const MENU_FIELDS = [NAME_FIELD, PATH_FIELD, FORMAT_GAME_NAME_FIELD, ARROW_FIELD];
+const MENU_FIELDS = [NAME_FIELD, PATH_FIELD, OPEN_IN_STEAM_FIELD, FORMAT_GAME_NAME_FIELD, ARROW_FIELD];
 
 const RIGHT_CLICK_SECTION: SectionConfig<MenuButton> = {
 	titleKey: 'Right click on game context menu buttons',
@@ -70,7 +71,7 @@ const TOP_SECTION: SectionConfig<TopButton> = {
 	titleKey: 'Top Buttons',
 	addTooltipKey: 'Add top button',
 	supportsParameters: false,
-	fields: [NAME_FIELD, PATH_FIELD, ICON_FIELD, SHOW_NAME_FIELD, SHOW_ICON_FIELD],
+	fields: [NAME_FIELD, PATH_FIELD, OPEN_IN_STEAM_FIELD, ICON_FIELD, SHOW_NAME_FIELD, SHOW_ICON_FIELD],
 	createDefault: createDefaultTopButton,
 };
 
@@ -78,7 +79,7 @@ const STORE_SECTION: SectionConfig<StoreButton> = {
 	titleKey: 'Store supernav buttons',
 	addTooltipKey: 'Add store supernav buttons',
 	supportsParameters: false,
-	fields: [NAME_FIELD, PATH_FIELD, ARROW_FIELD],
+	fields: [NAME_FIELD, PATH_FIELD, OPEN_IN_STEAM_FIELD, ARROW_FIELD],
 	createDefault: createDefaultStoreButton,
 };
 
@@ -86,7 +87,7 @@ const APP_PAGE_SECTION: SectionConfig<AppPageButton> = {
 	titleKey: 'App page Buttons',
 	addTooltipKey: 'Add app page button',
 	supportsParameters: true,
-	fields: [NAME_FIELD, PATH_FIELD, ICON_FIELD, FORMAT_GAME_NAME_FIELD],
+	fields: [NAME_FIELD, PATH_FIELD, OPEN_IN_STEAM_FIELD, ICON_FIELD, FORMAT_GAME_NAME_FIELD],
 	createDefault: createDefaultAppPageButton,
 };
 
@@ -143,7 +144,7 @@ export function SettingsContent() {
 	const editButton = <T extends AnyButton>(title: string, button: T, fields: ButtonField[], onSave: (button: T) => void) => {
 		openModal(<EditButtonModal title={title} button={button} fields={fields} onSave={onSave} />, title, {
 			width: EDITOR_WINDOW_WIDTH,
-			height: EDITOR_WINDOW_BASE_HEIGHT + fields.length * EDITOR_WINDOW_FIELD_HEIGHT,
+			height: fields.reduce((height, field) => height + EDITOR_WINDOW_FIELD_HEIGHT[field.kind], EDITOR_WINDOW_BASE_HEIGHT),
 		});
 	};
 

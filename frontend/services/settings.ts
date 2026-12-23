@@ -13,6 +13,7 @@ export const createDefaultTopButton = (): TopButton => ({
 	icon: ICONS_URL + 'steam.png',
 	show_icon: 'true',
 	path_to_app: 'https://store.steampowered.com/',
+	open_in_steam: 'false',
 });
 
 export const createDefaultMenuButton = (): MenuButton => ({
@@ -21,6 +22,7 @@ export const createDefaultMenuButton = (): MenuButton => ({
 	format_game_name: 'true',
 	add_arrow_icon: 'true',
 	path_to_app: 'https://www.steamgriddb.com/search/grids?term=%GAME_NAME%',
+	open_in_steam: 'false',
 });
 
 export const createDefaultStoreButton = (): StoreButton => ({
@@ -28,6 +30,7 @@ export const createDefaultStoreButton = (): StoreButton => ({
 	name: 'Steam Sales',
 	add_arrow_icon: 'true',
 	path_to_app: 'https://steamdb.info/sales/history/',
+	open_in_steam: 'false',
 });
 
 export const createDefaultAppPageButton = (): AppPageButton => ({
@@ -36,6 +39,7 @@ export const createDefaultAppPageButton = (): AppPageButton => ({
 	icon: ICONS_URL + 'nexusMods.png',
 	format_game_name: 'true',
 	path_to_app: 'https://www.nexusmods.com/games?keyword=%GAME_NAME%&sort=downloads',
+	open_in_steam: 'false',
 });
 
 export function createDefaultSettings(): ButtonsSettings {

@@ -24,7 +24,7 @@ function AppPageButtonView({ button, overview, button_class }: { button: AppPage
 	const label = useButtonLabel(button.name, overview, button.format_game_name);
 
 	return (
-		<div className={button_class} title={label} onClick={() => OpenButtonPath(button.path_to_app, overview, button.format_game_name)}>
+		<div className={button_class} title={label} onClick={() => OpenButtonPath(button, overview)}>
 			<img src={button.icon} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
 		</div>
 	);

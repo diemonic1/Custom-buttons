@@ -1,5 +1,6 @@
+import { Navigation } from 'millennium';
 import { useEffect, useState } from 'react';
-import type { AppOverview, Flag } from '../types';
+import type { AnyButton, AppOverview, Flag } from '../types';
 import { GetGameId, GetKnownGameId } from './gameId';
 import { Debug, ReportError } from './log';
 
@@ -54,15 +55,22 @@ async function ResolveButtonPath(raw_path: string, game: AppOverview | undefined
 	return path.split(GAME_ID_PARAMETER).join(await GetGameId(game));
 }
 
-// Web pages open in the system browser, anything else (an app, a file, a folder)
-// is opened by the backend the same way Explorer would open it.
-export async function OpenButtonPath(raw_path: string, game?: AppOverview, format_game_name: Flag = 'false') {
+// steam:// links are handled by Steam itself. Web pages open in the system browser
+// or, if the button says so, in the main Steam window. Anything else (an app, a file,
+// a folder) is opened by the backend the same way Explorer would open it.
+export async function OpenButtonPath(button: AnyButton, game?: AppOverview) {
+	const raw_path = button.path_to_app;
+	const format_game_name = 'format_game_name' in button ? button.format_game_name : 'false';
+
 	try {
 		const path = await ResolveButtonPath(raw_path, game, format_game_name);
 		Debug('click', `opening ${path} (from ${raw_path})`);
 
-		if (path.includes('https://') || path.includes('http://')) {
-			SteamClient.System.OpenInSystemBrowser(path);
+		if (/^\s*steam:\/\//i.test(path)) {
+			SteamClient.URL.ExecuteSteamURL(path.trim());
+		} else if (path.includes('https://') || path.includes('http://')) {
+			if (button.open_in_steam === 'true') Navigation.NavigateToSteamWeb(path);
+			else SteamClient.System.OpenInSystemBrowser(path);
 		} else {
 			await backend.run_command(path);
 		}

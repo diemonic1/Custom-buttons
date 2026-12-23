@@ -14,6 +14,8 @@ https://www.google.com/search?q=%GAME_NAME% → https://www.google.com/search?q=
 The %GAME_ID% parameter works the same way and is replaced with the Steam App ID of the game. For example:
 https://steamdb.info/app/%GAME_ID%/ → https://steamdb.info/app/1091500/
 
+Web pages open in the default system browser. To open them inside the Steam window instead, turn on "Open in the Steam browser" in the settings of the button. `steam://` links, for example `steam://millennium/settings`, are supported too.
+
 # Right click on game context menu buttons *
 <img src="https://github.com/user-attachments/assets/68cbf1a3-1f9f-4a98-8f25-c221c0a187dc" />
 

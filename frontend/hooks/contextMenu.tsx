@@ -46,7 +46,7 @@ export function MenuButtonLabel({ button, overview }: { button: MenuButton; over
 
 function RenderButtons(MenuItem: MenuItemComponent, buttons: MenuButton[], overview: AppOverview, key_prefix: string) {
 	return buttons.map((button, index) => (
-		<MenuItem key={key_prefix + index} onSelected={() => OpenButtonPath(button.path_to_app, overview, button.format_game_name)}>
+		<MenuItem key={key_prefix + index} onSelected={() => OpenButtonPath(button, overview)}>
 			<SilentBoundary place="context menu buttons">
 				<MenuButtonLabel button={button} overview={overview} />
 			</SilentBoundary>

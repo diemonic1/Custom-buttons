@@ -38,7 +38,7 @@ export function propertiesPages(overview: AppOverview | undefined, pages: Proper
 						<MenuButtonLabel button={button} overview={overview} />
 					</SilentBoundary>
 				),
-				click: () => OpenButtonPath(button.path_to_app, overview, button.format_game_name),
+				click: () => OpenButtonPath(button, overview),
 			})),
 		];
 	} catch (error) {

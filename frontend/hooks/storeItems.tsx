@@ -31,7 +31,7 @@ export function storeItems(): StoreMenuItem[] {
 					{button.add_arrow_icon === 'true' && <ArrowIcon />}
 				</>
 			),
-			onClick: () => OpenButtonPath(button.path_to_app),
+			onClick: () => OpenButtonPath(button),
 		}));
 	} catch (error) {
 		ReportError('add-store-menu-buttons', 'failed to add store menu buttons', error);

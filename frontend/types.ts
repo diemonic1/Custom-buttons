@@ -15,6 +15,7 @@ export interface TopButton {
 	icon: string;
 	show_icon: Flag;
 	path_to_app: string;
+	open_in_steam: Flag;
 }
 
 export interface MenuButton {
@@ -23,6 +24,7 @@ export interface MenuButton {
 	format_game_name: Flag;
 	add_arrow_icon: Flag;
 	path_to_app: string;
+	open_in_steam: Flag;
 }
 
 export interface StoreButton {
@@ -30,6 +32,7 @@ export interface StoreButton {
 	name: string;
 	add_arrow_icon: Flag;
 	path_to_app: string;
+	open_in_steam: Flag;
 }
 
 export interface AppPageButton {
@@ -38,6 +41,7 @@ export interface AppPageButton {
 	icon: string;
 	format_game_name: Flag;
 	path_to_app: string;
+	open_in_steam: Flag;
 }
 
 export interface DropDownMenu {

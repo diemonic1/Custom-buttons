@@ -58,7 +58,7 @@ function TopButtonView({ button }: { button: TopButton }) {
 	const show_icon = button.show_icon === 'true' || !show_name;
 
 	return (
-		<div className="millennium-custom-buttons" title={name} onClick={() => OpenButtonPath(button.path_to_app)}>
+		<div className="millennium-custom-buttons" title={name} onClick={() => OpenButtonPath(button)}>
 			<div className="millennium-custom-buttons-inner-div">
 				{show_icon && <img className="millennium-custom-buttons-img" src={icon} />}
 				{show_name && <span className={show_icon ? 'millennium-custom-buttons-text-with-margin' : undefined}>{name}</span>}
