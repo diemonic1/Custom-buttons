@@ -25,10 +25,11 @@ const ACTION_BUTTON_STYLE = { width: '100%', lineHeight: '1.2' };
 
 // Size of the button editor window, in pixels. The height grows with the number of
 // fields of the button: the base covers the title, the "Enable" toggle and the
-// Save / Cancel buttons.
+// Save / Cancel buttons. The two lists of games share one row.
 const EDITOR_WINDOW_WIDTH = 760;
 const EDITOR_WINDOW_BASE_HEIGHT = 300;
-const EDITOR_WINDOW_FIELD_HEIGHT = { text: 135, toggle: 100 };
+const EDITOR_WINDOW_SCREEN_MARGIN = 40;
+const EDITOR_WINDOW_FIELD_HEIGHT = { text: 135, toggle: 100, games: 95 };
 
 //#region Section configs
 
@@ -41,7 +42,12 @@ const SHOW_ICON_FIELD: ButtonField = { kind: 'toggle', key: 'show_icon', labelKe
 const FORMAT_GAME_NAME_FIELD: ButtonField = { kind: 'toggle', key: 'format_game_name', labelKey: 'FormatGameName', descriptionKey: 'ButtonFormatGameNameTip' };
 const ARROW_FIELD: ButtonField = { kind: 'toggle', key: 'add_arrow_icon', labelKey: 'AddArrowIcon', descriptionKey: 'ButtonAddArrowIconTip' };
 
-const MENU_FIELDS = [NAME_FIELD, PATH_FIELD, OPEN_IN_STEAM_FIELD, FORMAT_GAME_NAME_FIELD, ARROW_FIELD];
+const GAME_FILTER_FIELDS: ButtonField[] = [
+	{ kind: 'games', key: 'only_games', labelKey: 'OnlyForGames', tooltipKey: 'OnlyForGamesTip' },
+	{ kind: 'games', key: 'except_games', labelKey: 'ExceptGames', tooltipKey: 'ExceptGamesTip' },
+];
+
+const MENU_FIELDS = [NAME_FIELD, PATH_FIELD, OPEN_IN_STEAM_FIELD, FORMAT_GAME_NAME_FIELD, ARROW_FIELD, ...GAME_FILTER_FIELDS];
 
 const RIGHT_CLICK_SECTION: SectionConfig<MenuButton> = {
 	titleKey: 'Right click on game context menu buttons',
@@ -87,7 +93,7 @@ const APP_PAGE_SECTION: SectionConfig<AppPageButton> = {
 	titleKey: 'App page Buttons',
 	addTooltipKey: 'Add app page button',
 	supportsParameters: true,
-	fields: [NAME_FIELD, PATH_FIELD, OPEN_IN_STEAM_FIELD, ICON_FIELD, FORMAT_GAME_NAME_FIELD],
+	fields: [NAME_FIELD, PATH_FIELD, OPEN_IN_STEAM_FIELD, ICON_FIELD, FORMAT_GAME_NAME_FIELD, ...GAME_FILTER_FIELDS],
 	createDefault: createDefaultAppPageButton,
 };
 
@@ -142,9 +148,12 @@ export function SettingsContent() {
 	};
 
 	const editButton = <T extends AnyButton>(title: string, button: T, fields: ButtonField[], onSave: (button: T) => void) => {
+		const height = fields.reduce((sum, field) => sum + EDITOR_WINDOW_FIELD_HEIGHT[field.kind], EDITOR_WINDOW_BASE_HEIGHT);
+		const screen_height = (getSettingsDocument().defaultView ?? window).screen.availHeight;
+
 		openModal(<EditButtonModal title={title} button={button} fields={fields} onSave={onSave} />, title, {
 			width: EDITOR_WINDOW_WIDTH,
-			height: fields.reduce((height, field) => height + EDITOR_WINDOW_FIELD_HEIGHT[field.kind], EDITOR_WINDOW_BASE_HEIGHT),
+			height: Math.min(height, screen_height - EDITOR_WINDOW_SCREEN_MARGIN),
 		});
 	};
 

@@ -1,5 +1,5 @@
 import { OpenButtonPath } from '../services/actions';
-import { getButtonsSettings, isButtonEnabled } from '../services/settings';
+import { getButtonsSettings, isButtonShownForGame } from '../services/settings';
 import type { AppOverview } from '../types';
 import { MenuButtonLabel } from './contextMenu';
 import { SilentBoundary } from './SilentBoundary';
@@ -24,7 +24,7 @@ export function propertiesPages(overview: AppOverview | undefined, pages: Proper
 			return pages;
 		}
 
-		const buttons = getButtonsSettings().game_properties_menu_buttons.filter(isButtonEnabled);
+		const buttons = getButtonsSettings().game_properties_menu_buttons.filter((button) => isButtonShownForGame(button, overview));
 
 		Debug('properties', () => `game properties of "${overview.display_name}" (${overview.appid}): ${pages.length} pages from Steam, adding ${buttons.length} button(s)`);
 

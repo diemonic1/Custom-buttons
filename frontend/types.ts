@@ -18,7 +18,13 @@ export interface TopButton {
 	open_in_steam: Flag;
 }
 
-export interface MenuButton {
+// Which games a button is shown for: names of games, one per line. An empty list does not limit anything.
+export interface GameFilter {
+	only_games: string;
+	except_games: string;
+}
+
+export interface MenuButton extends GameFilter {
 	enabled: Flag;
 	name: string;
 	format_game_name: Flag;
@@ -35,7 +41,7 @@ export interface StoreButton {
 	open_in_steam: Flag;
 }
 
-export interface AppPageButton {
+export interface AppPageButton extends GameFilter {
 	enabled: Flag;
 	name: string;
 	icon: string;

@@ -28,7 +28,7 @@ function GetSteamTooltip() {
 }
 
 // The tooltip is portalled to the body, so the narrow settings sidebar does not clip it.
-export function SteamTooltip({ text, children, style }: { text: ReactNode; children: ReactNode; style?: CSSProperties }) {
+export function SteamTooltip({ text, children, style, direction = 'bottom' }: { text: ReactNode; children: ReactNode; style?: CSSProperties; direction?: 'top' | 'bottom' }) {
 	const Tooltip = GetSteamTooltip();
 
 	if (!Tooltip) {
@@ -40,7 +40,7 @@ export function SteamTooltip({ text, children, style }: { text: ReactNode; child
 	}
 
 	return (
-		<Tooltip toolTipContent={<div style={{ whiteSpace: 'pre-line', maxWidth: '420px' }}>{text}</div>} direction="bottom" bPortalToBody={true} style={style}>
+		<Tooltip toolTipContent={<div style={{ whiteSpace: 'pre-line', maxWidth: '420px' }}>{text}</div>} direction={direction} bPortalToBody={true} style={style}>
 			{children}
 		</Tooltip>
 	);

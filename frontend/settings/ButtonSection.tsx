@@ -5,11 +5,15 @@ import type { AnyButton } from '../types';
 import type { ButtonField } from './EditButtonModal';
 import { SettingsIcon } from './SettingsIcon';
 import { SteamTooltip } from './SteamTooltip';
+import { MoveItem, useDragReorder } from './useDragReorder';
 
 const EMPTY_NAME_PLACEHOLDER = 'Empty name';
 const EMPTY_PATH_PLACEHOLDER = 'Empty URL or app path';
 
 const ICON_BUTTON_STYLE = { minWidth: '0px', width: '36px', height: '32px', padding: '0px', display: 'flex', alignItems: 'center', justifyContent: 'center' };
+
+// Each row has its own wrapper for dragging, so the theme's spacing between fields does not apply to them.
+const LIST_STYLE = { display: 'flex', flexDirection: 'column', gap: '4px' } as const;
 
 // Long URLs have no spaces to wrap at, so they are broken anywhere and cut after two lines.
 const PATH_STYLE = {
@@ -68,6 +72,7 @@ function WithPlaceholders<T extends AnyButton>(button: T): T {
 export function ButtonSection<T extends AnyButton>({ config, buttons, onChange, onEdit, onDelete, parametersTip, children }: Props<T>) {
 	const language = useLanguage();
 	const [open, setOpen] = useState(false);
+	const { list_ref, startDrag, getRowStyle } = useDragReorder((from, to) => onChange(MoveItem(buttons, from, to)));
 
 	const title = Localize(language, config.titleKey);
 
@@ -109,33 +114,40 @@ export function ButtonSection<T extends AnyButton>({ config, buttons, onChange, 
 
 					{buttons.length === 0 && <Field label={Localize(language, 'NoButtons')} bottomSeparator="standard" />}
 
-					{buttons.map((button, index) => (
-						<Field
-							key={index}
-							label={<span style={{ wordBreak: 'break-word' }}>{button.name}</span>}
-							description={<span style={PATH_STYLE}>{button.path_to_app}</span>}
-							childrenLayout="inline"
-							bottomSeparator="standard"
-						>
-							<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-								<SteamTooltip text={Localize(language, 'EnableButtonTip')}>
-									<Toggle value={button.enabled !== 'false'} onChange={(checked) => replaceAt(index, { ...button, enabled: checked ? 'true' : 'false' })} />
-								</SteamTooltip>
-								<IconButton
-									icon="Edit"
-									tooltip={Localize(language, 'Edit')}
-									onClick={() =>
-										onEdit(Localize(language, 'EditButtonTitle') + ' — ' + title, button, config.fields, (edited) => replaceAt(index, WithPlaceholders(edited)))
-									}
-								/>
-								<IconButton
-									icon="Trash"
-									tooltip={Localize(language, 'Delete')}
-									onClick={() => onDelete(index, button.name, () => onChange(buttons.filter((_, i) => i !== index)))}
-								/>
+					<div ref={list_ref} style={LIST_STYLE}>
+						{buttons.map((button, index) => (
+							<div key={index} style={getRowStyle(index)} onPointerDown={(event) => startDrag(event, index)}>
+								<Field
+									label={<span style={{ wordBreak: 'break-word' }}>{button.name}</span>}
+									description={<span style={PATH_STYLE}>{button.path_to_app}</span>}
+									childrenLayout="inline"
+									bottomSeparator="standard"
+								>
+									<div
+										style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'default' }}
+										// The row is dragged by its name and description, not by the controls.
+										onPointerDown={(event) => event.stopPropagation()}
+									>
+										<SteamTooltip text={Localize(language, 'EnableButtonTip')}>
+											<Toggle value={button.enabled !== 'false'} onChange={(checked) => replaceAt(index, { ...button, enabled: checked ? 'true' : 'false' })} />
+										</SteamTooltip>
+										<IconButton
+											icon="Edit"
+											tooltip={Localize(language, 'Edit')}
+											onClick={() =>
+												onEdit(Localize(language, 'EditButtonTitle') + ' — ' + title, button, config.fields, (edited) => replaceAt(index, WithPlaceholders(edited)))
+											}
+										/>
+										<IconButton
+											icon="Trash"
+											tooltip={Localize(language, 'Delete')}
+											onClick={() => onDelete(index, button.name, () => onChange(buttons.filter((_, i) => i !== index)))}
+										/>
+									</div>
+								</Field>
 							</div>
-						</Field>
-					))}
+						))}
+					</div>
 				</div>
 			)}
 		</div>

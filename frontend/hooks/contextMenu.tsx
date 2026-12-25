@@ -1,7 +1,7 @@
 import { IconsModule } from 'millennium';
 import type { ComponentType, ReactNode } from 'react';
 import { OpenButtonPath, useButtonLabel } from '../services/actions';
-import { getButtonsSettings, isButtonEnabled } from '../services/settings';
+import { getButtonsSettings, isButtonShownForGame } from '../services/settings';
 import type { AppOverview, MenuButton } from '../types';
 import { SilentBoundary } from './SilentBoundary';
 import { MarkHookCalled } from '../services/diagnostics';
@@ -75,12 +75,12 @@ export function contextMenu(apps: AppOverview[] | undefined, children: ReactNode
 
 		const overview = apps[0];
 		const settings = getButtonsSettings();
-		const buttons = settings.right_click_on_game_context_menu_buttons.filter(isButtonEnabled);
+		const buttons = settings.right_click_on_game_context_menu_buttons.filter((button) => isButtonShownForGame(button, overview));
 		const drop_down = settings.right_click_on_game_context_menu_buttons_drop_down;
-		const drop_down_items = drop_down.items.filter(isButtonEnabled);
+		const drop_down_items = drop_down.items.filter((button) => isButtonShownForGame(button, overview));
 
 		if (buttons.length === 0 && drop_down_items.length === 0) {
-			Debug('menu', 'no buttons added: all of them are disabled in the settings');
+			Debug('menu', 'no buttons added: all of them are disabled or not shown for this game');
 			return children;
 		}
 

@@ -25,7 +25,7 @@ type SearchResult = {
 
 // Only numerals of two letters or more. Converting single letters would collide
 // 'Mega Man X' with 'Mega Man 10' and 'GTA V' with 'GTA 5'.
-const ROMAN_NUMERALS: Record<string, string> = {
+export const ROMAN_NUMERALS: Record<string, string> = {
 	ii: '2', iii: '3', iv: '4', vi: '6', vii: '7', viii: '8', ix: '9',
 	xi: '11', xii: '12', xiii: '13', xiv: '14', xv: '15', xvi: '16',
 	xvii: '17', xviii: '18', xix: '19', xx: '20',

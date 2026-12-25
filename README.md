@@ -14,6 +14,12 @@ https://www.google.com/search?q=%GAME_NAME% → https://www.google.com/search?q=
 The %GAME_ID% parameter works the same way and is replaced with the Steam App ID of the game. For example:
 https://steamdb.info/app/%GAME_ID%/ → https://steamdb.info/app/1091500/
 
+Buttons in the sections marked with * can also be limited to certain games, in the settings of the button:
+- "Show only for these games": the button is shown only for the listed games.
+- "Show for all games except these": the button is shown for every game that is not listed.
+
+Write one game per line, with its full name. Letter case, punctuation, spaces, accents and ™ signs do not matter, and Roman numerals are equal to ordinary ones, so `Diablo II` is `Diablo 2`, and `Infamous: Second Son` is `infamous second son`. The rest of the name must match completely: `Diablo` does not include `Diablo II`.
+
 Web pages open in the default system browser. To open them inside the Steam window instead, turn on "Open in the Steam browser" in the settings of the button. `steam://` links, for example `steam://millennium/settings`, are supported too.
 
 # Right click on game context menu buttons *

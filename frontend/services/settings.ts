@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import type { AppPageButton, ButtonsSettings, DropDownMenu, Flag, MenuButton, StoreButton, TopButton } from '../types';
+import type { AppOverview, AppPageButton, ButtonsSettings, DropDownMenu, Flag, MenuButton, StoreButton, TopButton } from '../types';
+import { isShownForGame } from './gameFilter';
 import { ReportError } from './log';
 
 const STORAGE_KEY = 'Custom-buttons-settings';
@@ -23,6 +24,8 @@ export const createDefaultMenuButton = (): MenuButton => ({
 	add_arrow_icon: 'true',
 	path_to_app: 'https://www.steamgriddb.com/search/grids?term=%GAME_NAME%',
 	open_in_steam: 'false',
+	only_games: '',
+	except_games: '',
 });
 
 export const createDefaultStoreButton = (): StoreButton => ({
@@ -40,6 +43,8 @@ export const createDefaultAppPageButton = (): AppPageButton => ({
 	format_game_name: 'true',
 	path_to_app: 'https://www.nexusmods.com/games?keyword=%GAME_NAME%&sort=downloads',
 	open_in_steam: 'false',
+	only_games: '',
+	except_games: '',
 });
 
 export function createDefaultSettings(): ButtonsSettings {
@@ -223,6 +228,11 @@ export function useButtonsSettings(): ButtonsSettings {
 
 export function isButtonEnabled(button: { enabled: Flag }): boolean {
 	return button.enabled !== 'false';
+}
+
+// For the buttons that are called for a game.
+export function isButtonShownForGame(button: MenuButton | AppPageButton, game: AppOverview): boolean {
+	return isButtonEnabled(button) && isShownForGame(button, game);
 }
 
 //#endregion

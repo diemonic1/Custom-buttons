@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { OpenButtonPath, useButtonLabel } from '../services/actions';
 import { MarkHookCalled } from '../services/diagnostics';
 import { Debug, DebugOnChange, DescribePath, ReportError } from '../services/log';
-import { isButtonEnabled, useButtonsSettings } from '../services/settings';
+import { isButtonShownForGame, useButtonsSettings } from '../services/settings';
 import type { AppOverview, AppPageButton } from '../types';
 import { SilentBoundary } from './SilentBoundary';
 
@@ -32,14 +32,14 @@ function AppPageButtonView({ button, overview, button_class }: { button: AppPage
 
 function AppPageButtonsList({ overview, buttonClass }: { overview: AppOverview; buttonClass?: string }) {
 	const all_buttons = useButtonsSettings().app_page_buttons;
-	const buttons = all_buttons.filter(isButtonEnabled);
+	const buttons = all_buttons.filter((button) => isButtonShownForGame(button, overview));
 	const button_class = buttonClass ?? GetMenuButtonClass();
 	const root_ref = useRef<HTMLSpanElement>(null);
 
 	DebugOnChange(
 		'app-page',
 		'app-page',
-		() => `rendering game page buttons for "${overview.display_name}" (${overview.appid}): ${buttons.length} enabled of ${all_buttons.length}, class from Steam: ${buttonClass ?? 'none'}, class used: ${button_class ?? 'none'}`,
+		() => `rendering game page buttons for "${overview.display_name}" (${overview.appid}): ${buttons.length} shown of ${all_buttons.length}, class from Steam: ${buttonClass ?? 'none'}, class used: ${button_class ?? 'none'}`,
 	);
 
 	useEffect(() => {
