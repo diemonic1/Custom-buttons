@@ -2,18 +2,11 @@ import type { CSSProperties } from 'react';
 import { SettingsIcon } from './SettingsIcon';
 import { SteamTooltip } from './SteamTooltip';
 
+// Only the layout: the look comes from the Steam classes, so that themes can restyle the field.
 const TEXTAREA_STYLE: CSSProperties = {
 	width: '100%',
 	boxSizing: 'border-box',
-	padding: '8px',
 	resize: 'none',
-	color: 'inherit',
-	background: 'rgba(0, 0, 0, 0.3)',
-	border: '1px solid rgba(255, 255, 255, 0.15)',
-	borderRadius: '2px',
-	fontFamily: 'inherit',
-	fontSize: '14px',
-	lineHeight: '1.4',
 	whiteSpace: 'pre',
 	overflow: 'auto',
 };
@@ -39,6 +32,7 @@ export function GameListField({ label, description, tooltip, value, onChange }: 
 				<div style={{ fontSize: '12px', opacity: 0.7 }}>{description}</div>
 			</SteamTooltip>
 			<textarea
+				className="DialogInput DialogTextInputBase"
 				rows={4}
 				spellCheck={false}
 				aria-label={label}
